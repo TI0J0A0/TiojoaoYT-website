@@ -19,6 +19,7 @@ export const CONFIG = {
 };
 const PAGES = [
   { id:"inicio", href:"/", nome:"Início" },
+  { id:"sobre", href:"/sobre", nome:"Sobre" },
   { id:"lives", href:"/lives", nome:"Lives" },
   { id:"videos", href:"/videos", nome:"Vídeos" },
   { id:"reviews", href:"/reviews", nome:"Reviews" },
