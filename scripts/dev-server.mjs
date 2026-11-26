@@ -28,6 +28,7 @@ http.createServer(async (req, res) => {
   // /reviews/jogo → api/review-page.js (mesmo rewrite do vercel.json)
   const rv = url.pathname.match(/^\/reviews\/([^/]+)$/);
   if (rv) { url.searchParams.set("slug", decodeURIComponent(rv[1])); url.pathname = "/api/review-page"; }
+  if (url.pathname === "/sitemap.xml") { url.searchParams.set("sitemap", "1"); url.pathname = "/api/review-page"; }
   // /api/nome → api/nome.js (mesmo formato da Vercel)
   if (url.pathname.startsWith("/api/")) {
     const file = path.join(ROOT, "api", path.basename(url.pathname) + ".js");
@@ -50,7 +51,10 @@ http.createServer(async (req, res) => {
   else if (!path.extname(rel) && fs.existsSync(path.join(ROOT, rel + ".html"))) rel += ".html";
   const file = path.join(ROOT, rel);
   if (!file.startsWith(ROOT) || rel.split("/").some((p) => p.startsWith(".")) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
-    res.writeHead(404).end("not found"); return;
+    const nf = path.join(ROOT, "404.html");
+    if (fs.existsSync(nf)) { res.writeHead(404, { "Content-Type": TYPES[".html"] }); fs.createReadStream(nf).pipe(res); }
+    else res.writeHead(404).end("not found");
+    return;
   }
   res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
   fs.createReadStream(file).pipe(res);

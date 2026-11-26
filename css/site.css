@@ -833,3 +833,13 @@ a.ty-item:hover{transform:translateX(6px)}
   .about-now{grid-template-columns:1fr}
   .about-now .tile{min-height:170px}
 }
+
+/* página 404 */
+.nf{min-height:100vh;justify-content:center;padding-top:120px}
+.nf-in{position:relative;z-index:2}
+.nf-wanted{margin-bottom:6px}
+.nf-wanted span{margin-left:8px}
+.nf .lead{margin-bottom:26px}
+.nf-path{margin-top:22px;font:600 12px ui-monospace,Consolas,monospace;color:var(--muted);word-break:break-all}
+.nf-num{position:absolute;right:max(16px,calc((100vw - 1240px)/2));bottom:6%;z-index:1;font:900 clamp(140px,26vw,380px)/.8 var(--display);color:transparent;-webkit-text-stroke:2px rgba(255,241,223,.28);pointer-events:none;user-select:none}
+@media (max-width:720px){ .nf-num{right:12px;bottom:3%;font-size:140px} }

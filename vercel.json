@@ -3,7 +3,8 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/reviews/:slug", "destination": "/api/review-page?slug=:slug" }
+    { "source": "/reviews/:slug", "destination": "/api/review-page?slug=:slug" },
+    { "source": "/sitemap.xml", "destination": "/api/review-page?sitemap=1" }
   ],
   "headers": [
     { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
