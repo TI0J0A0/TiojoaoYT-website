@@ -25,6 +25,9 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", "
 http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
 
+  // /reviews/jogo → api/review-page.js (mesmo rewrite do vercel.json)
+  const rv = url.pathname.match(/^\/reviews\/([^/]+)$/);
+  if (rv) { url.searchParams.set("slug", decodeURIComponent(rv[1])); url.pathname = "/api/review-page"; }
   // /api/nome → api/nome.js (mesmo formato da Vercel)
   if (url.pathname.startsWith("/api/")) {
     const file = path.join(ROOT, "api", path.basename(url.pathname) + ".js");

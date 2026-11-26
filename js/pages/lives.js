@@ -1,8 +1,6 @@
-import { $, esc, CONFIG, liveData, mergeLive, liveCard, revealScan, countdown, countdownHTML, fmtEvento, ago } from "../site.js";
+import { $, esc, CONFIG, liveData, mergeLive, liveCard, revealScan, mountEvento, ago } from "../site.js";
 
-$("#eventTitle").textContent = CONFIG.evento.titulo;
-$("#cd").innerHTML = countdownHTML;
-$("#eventWhen").textContent = fmtEvento(countdown($("#cd")));
+mountEvento({ title: $("#eventTitle"), when: $("#eventWhen"), cd: $("#cd") });
 
 function render(d){
   const lives = mergeLive(d);

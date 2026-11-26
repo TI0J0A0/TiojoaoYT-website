@@ -1,5 +1,5 @@
 import { $, esc, CONFIG, liveData, mergeLive, liveCard, revealScan, loadVideos, cleanTitle, loadGames, stampHTML,
-  countdown, countdownHTML, fmtEvento, discordData } from "../site.js";
+  mountEvento, discordData } from "../site.js";
 
 // links antigos (#notas, #setup...) da página única levam para a página nova
 const OLD = { lives:"/lives", evento:"/lives", youtube:"/videos", notas:"/reviews", setup:"/setup", comunidade:"/comunidade", instagram:"/comunidade", contato:"/comunidade" };
@@ -11,9 +11,7 @@ renderLives({});
 liveData.then(renderLives);
 
 /* próxima live */
-$("#tEventTitle").textContent = CONFIG.evento.titulo;
-$("#tCountdown").innerHTML = countdownHTML;
-$("#tEventWhen").textContent = fmtEvento(countdown($("#tCountdown")));
+mountEvento({ title: $("#tEventTitle"), when: $("#tEventWhen"), cd: $("#tCountdown") });
 
 /* último vídeo longo */
 loadVideos().then(list => {

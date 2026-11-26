@@ -10,7 +10,9 @@ export const CONFIG = {
     { id:"twitch",  name:"Twitch",  url:"https://www.twitch.tv/tiojoaoyt",                           title:"Me siga na Twitch" },
     { id:"youtube", name:"YouTube", url:"https://www.youtube.com/channel/UCpT-H-0kRTNbY6bQjK_hjJQ", title:"Me siga no YouTube" },
   ],
+  // live especial (opcional): aparece na contagem até 4 h depois do horário; depois volta para a live diária
   evento: { titulo:"Live especial com o Tio", data:"2026-11-20T00:00:00-03:00" }, // horário de Brasília
+  diaria: { hora:21, min:30, duracaoH:3 }, // lives de todo dia, 21h30 (Brasília)
   redes: {
     twitch:"https://www.twitch.tv/tiojoaoyt", kick:"https://kick.com/tiojoao",
     youtube:"https://www.youtube.com/channel/UCpT-H-0kRTNbY6bQjK_hjJQ", instagram:"https://www.instagram.com/tiojoaoyt",
@@ -238,22 +240,56 @@ liveData.then(d => {
 });
 
 /* ---------- contagem regressiva (próxima live) ---------- */
-export function countdown(root){
-  const target = new Date(CONFIG.evento.data);
-  const el = k => $(`[data-cd="${k}"]`, root);
-  let iv;
+const H = 3600000;
+// Brasília não tem horário de verão desde 2019: sempre UTC-3
+const brDia = t => { const d = new Date(t - 3 * H); return [d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()]; };
+export function proximaLive(now = Date.now()){
+  const ev = CONFIG.evento, esp = ev && ev.data ? new Date(ev.data) : null;
+  if (esp && now < esp.getTime() + 4 * H) return { titulo: ev.titulo, data: esp, especial: true, fim: esp.getTime() + 4 * H };
+  const { hora, min, duracaoH } = CONFIG.diaria;
+  const [y, m, d] = brDia(now);
+  let t = Date.UTC(y, m, d, hora + 3, min); // 21h30 de Brasília = 00h30 UTC do dia seguinte
+  if (now < t - 24 * H + duracaoH * H) t -= 24 * H; // live de ontem ainda rolando depois da meia-noite
+  else if (now > t + duracaoH * H) t += 24 * H;
+  const hoje = t <= now || brDia(t).join() === brDia(now).join();
+  return { titulo: hoje ? "Live de hoje" : "Próxima live", data: new Date(t), especial: false, fim: t + duracaoH * H, hoje };
+}
+const hm = t => t.toLocaleTimeString("pt-BR", { timeZone:"America/Sao_Paulo", hour:"2-digit", minute:"2-digit" }).replace(":", "h");
+export const fmtProxima = ev => ev.especial ? fmtEvento(ev.data)
+  : ev.data <= Date.now() ? `Começou às ${hm(ev.data)} · lives todo dia nesse horário (Brasília)`
+  : `${ev.hoje ? "Hoje" : "Amanhã"} às ${hm(ev.data)} · lives todo dia nesse horário (Brasília)`;
+
+// monta o bloco da próxima live (título, quando e contagem) e se atualiza sozinho
+export function mountEvento({ title, when, cd }){
+  let ev, iv;
+  const el = k => $(`[data-cd="${k}"]`, cd);
+  const set = () => {
+    ev = proximaLive();
+    if (title) title.textContent = ev.titulo;
+    if (when) when.textContent = fmtProxima(ev);
+    cd.innerHTML = countdownHTML;
+  };
   const tick = () => {
-    const d = Math.max(0, target - Date.now()) / 1000;
-    if (!d) { // chegou a hora: troca a contagem por um aviso
-      clearInterval(iv);
-      root.innerHTML = `<a class="btn btn-primary cd-now" href="/lives"><span class="dot"></span> Chegou a hora! Vem pra live</a>`;
+    const now = Date.now();
+    if (now >= ev.fim) { set(); return tick(); } // acabou a janela: passa para a próxima live
+    const d = Math.max(0, ev.data - now) / 1000;
+    if (!d) {
+      if (!cd.querySelector(".cd-now")) cd.innerHTML = `<a class="btn btn-primary cd-now" href="/lives"><span class="dot"></span> Chegou a hora! Vem pra live</a>`;
       return;
     }
     el("d").textContent = pad(Math.floor(d / 86400)); el("h").textContent = pad(Math.floor(d % 86400 / 3600));
     el("m").textContent = pad(Math.floor(d % 3600 / 60)); el("s").textContent = pad(Math.floor(d % 60));
   };
-  iv = setInterval(tick, 1000); tick();
-  return target;
+  set(); tick(); iv = setInterval(tick, 1000);
+  // se estiver ao vivo de verdade, o bloco avisa e leva para a live
+  liveData.then(dt => {
+    const on = mergeLive(dt).find(l => l.status === "live");
+    if (!on) return;
+    clearInterval(iv);
+    if (title) title.textContent = "Ao vivo agora";
+    if (when) when.textContent = `${on.name}: ${on.title}`;
+    cd.innerHTML = `<a class="btn btn-primary cd-now is-on" href="/lives"><span class="dot"></span> Estou ao vivo! Vem pra live</a>`;
+  });
 }
 export const countdownHTML = `<div class="countdown" aria-live="off">
   <div class="cut"><b data-cd="d">00</b><span>dias</span></div><div class="cut"><b data-cd="h">00</b><span>horas</span></div>
